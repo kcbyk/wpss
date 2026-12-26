@@ -144,6 +144,12 @@ blockquote b{display:block;color:#dad8fe}
 .android .home{display:none}
 .home,.navbar,.android .navbar{display:none}
 #send{margin-bottom:14px}
+/* Telefonun içindeki arayüz tam ekran */
+body.fs{background:#000}
+body.fs .bar,body.fs .actions,body.fs .actions-left,body.fs aside{display:none!important}
+body.fs #stage{position:fixed;inset:0}
+body.fs #device{position:fixed;inset:0;left:0;top:0;margin:0;padding:0!important;width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;transform:none!important;transition:none;background:#000;z-index:50}
+body.fs #screen{border-radius:0!important}
 </style>
 </head>
 <body>
@@ -239,6 +245,7 @@ function draw(){
   fit();
 }
 function fit(){
+  if(document.body.classList.contains("fs")) return;   // tam ekranda ölçekleme yok
   const s=$("stage"), d=$("device"), btn=$("whoToggle");
   const w=parseFloat(d.style.width), h=parseFloat(d.style.height);
   const pad=16;
@@ -276,15 +283,32 @@ for(const [brand,items] of Object.entries(groups)){
 $("rotate").onclick=()=>{side=!side;draw()};
 $("open").onclick=()=>$("menu").classList.add("show");
 $("close").onclick=()=>$("menu").classList.remove("show");
-// Telefondaki üç nokta: tam ekrana geç / çık
+// Telefondaki üç nokta: telefonun içindeki arayüzü tam ekran yap / geri al
 $("fullBtn").onclick=()=>{
+  const dev=$("device");
+  dev.style.transition="none";                       // geçiş animasyonsuz olsun
+  const on=document.body.classList.toggle("fs");
+  fit();
+  requestAnimationFrame(()=>{ dev.style.transition=""; });
   const d=document, el=d.documentElement;
-  if(d.fullscreenElement||d.webkitFullscreenElement){
-    (d.exitFullscreen||d.webkitExitFullscreen).call(d);
-  }else{
-    (el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);
+  const done=r=>{ if(r&&typeof r.catch==="function") r.catch(()=>{}); };
+  try{
+    if(on){ done((el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)); }
+    else if(d.fullscreenElement||d.webkitFullscreenElement){ done((d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)); }
+  }catch(e){}
+};
+const leaveFs=()=>{
+  if(document.body.classList.contains("fs")){
+    const dev=$("device");
+    dev.style.transition="none";
+    document.body.classList.remove("fs");
+    fit();
+    requestAnimationFrame(()=>{ dev.style.transition=""; });
   }
 };
+document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElement) leaveFs(); });
+document.addEventListener("webkitfullscreenchange",()=>{ if(!document.webkitFullscreenElement) leaveFs(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") leaveFs(); });
 document.addEventListener("click",e=>{
   const menu=$("menu");
   if(!menu.classList.contains("show")) return;
