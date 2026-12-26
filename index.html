@@ -150,7 +150,7 @@ body.fs{background:#000}
 body.fs .bar,body.fs .actions,body.fs .actions-left,body.fs aside{display:none!important}
 body.fs #stage{position:fixed;left:0;top:var(--vvtop,0);width:100%;height:var(--vvh,100%)}
 body.fs #device{position:fixed;left:0;top:var(--vvtop,0);margin:0;padding:0!important;width:100%!important;height:var(--vvh,100%)!important;border-radius:0!important;box-shadow:none!important;transform:none!important;transition:none;background:#000;z-index:50}
-body.fs #screen{border-radius:0!important}
+body.fs #screen{border-radius:0!important;padding-bottom:var(--kbdgap,0)}
 </style>
 </head>
 <body>
@@ -313,16 +313,17 @@ document.addEventListener("webkitfullscreenchange",()=>{ if(!document.webkitFull
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") leaveFs(); });
 // Klavye açılınca görünür alanı CSS değişkenlerine yaz: tam ekranda yazma alanı klavyenin üstünde kalsın
 const vv=window.visualViewport;
-const KBD_GAP=56;                                        // klavye üstündeki tarayıcı/otomatik doldurma çubuğu için pay (px)
+const KBD_GAP=32;                                        // klavye üstündeki tarayıcı/otomatik doldurma çubuğu için pay (px)
 let vvBase=window.innerHeight;                           // klavye kapalıyken görünür alan yüksekliği
 function syncVV(){
   const r=document.documentElement.style;
   const h=vv?vv.height:window.innerHeight;
   if(h>vvBase) vvBase=h;
   const kbd=(vvBase-h)>120;                              // görünür alan belirgin küçüldüyse klavye açık
-  const gap=(document.body.classList.contains("fs")&&kbd)?KBD_GAP:0;
-  r.setProperty("--vvh",Math.max(120,h-gap)+"px");
+  const fsOpen=document.body.classList.contains("fs");
+  r.setProperty("--vvh",Math.max(120,h)+"px");
   r.setProperty("--vvtop",(vv?vv.offsetTop:0)+"px");
+  r.setProperty("--kbdgap",((fsOpen&&kbd)?KBD_GAP:0)+"px");
 }
 if(vv){ vv.addEventListener("resize",syncVV); vv.addEventListener("scroll",syncVV); }
 window.addEventListener("resize",syncVV);
