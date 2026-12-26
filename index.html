@@ -290,7 +290,7 @@ $("fullBtn").onclick=()=>{
   const dev=$("device");
   dev.style.transition="none";                       // geçiş animasyonsuz olsun
   const on=document.body.classList.toggle("fs");
-  fit();
+  fit(); syncVV();
   requestAnimationFrame(()=>{ dev.style.transition=""; });
   const d=document, el=d.documentElement;
   const done=r=>{ if(r&&typeof r.catch==="function") r.catch(()=>{}); };
@@ -304,7 +304,7 @@ const leaveFs=()=>{
     const dev=$("device");
     dev.style.transition="none";
     document.body.classList.remove("fs");
-    fit();
+    fit(); syncVV();
     requestAnimationFrame(()=>{ dev.style.transition=""; });
   }
 };
@@ -313,9 +313,15 @@ document.addEventListener("webkitfullscreenchange",()=>{ if(!document.webkitFull
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") leaveFs(); });
 // Klavye açılınca görünür alanı CSS değişkenlerine yaz: tam ekranda yazma alanı klavyenin üstünde kalsın
 const vv=window.visualViewport;
+const KBD_GAP=56;                                        // klavye üstündeki tarayıcı/otomatik doldurma çubuğu için pay (px)
+let vvBase=window.innerHeight;                           // klavye kapalıyken görünür alan yüksekliği
 function syncVV(){
   const r=document.documentElement.style;
-  r.setProperty("--vvh",(vv?vv.height:window.innerHeight)+"px");
+  const h=vv?vv.height:window.innerHeight;
+  if(h>vvBase) vvBase=h;
+  const kbd=(vvBase-h)>120;                              // görünür alan belirgin küçüldüyse klavye açık
+  const gap=(document.body.classList.contains("fs")&&kbd)?KBD_GAP:0;
+  r.setProperty("--vvh",Math.max(120,h-gap)+"px");
   r.setProperty("--vvtop",(vv?vv.offsetTop:0)+"px");
 }
 if(vv){ vv.addEventListener("resize",syncVV); vv.addEventListener("scroll",syncVV); }
