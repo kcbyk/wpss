@@ -198,9 +198,10 @@ body.fs #screen{border-radius:0!important}
           <div class="rb-body"><b id="rbName"></b><span id="rbText"></span></div>
           <button id="rbClose" type="button" aria-label="Yanıtı iptal et">&times;</button>
         </div>
-        <form id="send">
+        <form id="send" autocomplete="off">
+          <input type="hidden" autocomplete="off" aria-hidden="true" tabindex="-1">
           <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3h8a5 5 0 0 1 5 5v5.5L15.5 19H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5z"/><path d="M15 19v-3.5a2 2 0 0 1 2-2h3.5"/><circle cx="9.2" cy="9.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.8" cy="9.5" r="1.2" fill="currentColor" stroke="none"/><path d="M9 13.2a3.5 3.5 0 0 0 5.4 1"/></svg></span>
-          <input id="text" placeholder="Mesaj" autocomplete="off" aria-label="Mesaj">
+          <input id="text" placeholder="Mesaj" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Mesaj">
           <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 7v8a4 4 0 0 1-8 0V6a2.5 2.5 0 0 1 5 0v8.5a1 1 0 0 1-2 0V7"/></svg></span>
           <span aria-hidden="true"><svg class="fill" viewBox="0 0 24 24"><path d="M14.12 4l1.83 2H20v12H4V6h4.05l1.83-2h4.24M15 2H9L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2zm-3 7c1.65 0 3 1.35 3 3s-1.35 3-3 3-3-1.35-3-3 1.35-3 3-3m0-2c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5z"/></svg></span>
           <button aria-label="Gönder"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
