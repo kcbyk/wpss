@@ -16,7 +16,8 @@
 <style>
 :root{--ink:#14161c;--soft:#667085;--line:#e6e8ee;--blue:#2448e8;--tint:#eef1fe;color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+html{height:var(--vvh,100%)}
+body{height:100%}
 body{font-family:"Instrument Sans",system-ui,sans-serif;background:#fff;color:var(--ink);display:flex;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -147,8 +148,8 @@ blockquote b{display:block;color:#dad8fe}
 /* Telefonun içindeki arayüz tam ekran */
 body.fs{background:#000}
 body.fs .bar,body.fs .actions,body.fs .actions-left,body.fs aside{display:none!important}
-body.fs #stage{position:fixed;inset:0}
-body.fs #device{position:fixed;inset:0;left:0;top:0;margin:0;padding:0!important;width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;transform:none!important;transition:none;background:#000;z-index:50}
+body.fs #stage{position:fixed;left:0;top:var(--vvtop,0);width:100%;height:var(--vvh,100%)}
+body.fs #device{position:fixed;left:0;top:var(--vvtop,0);margin:0;padding:0!important;width:100%!important;height:var(--vvh,100%)!important;border-radius:0!important;box-shadow:none!important;transform:none!important;transition:none;background:#000;z-index:50}
 body.fs #screen{border-radius:0!important}
 </style>
 </head>
@@ -309,6 +310,17 @@ const leaveFs=()=>{
 document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElement) leaveFs(); });
 document.addEventListener("webkitfullscreenchange",()=>{ if(!document.webkitFullscreenElement) leaveFs(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") leaveFs(); });
+// Klavye açılınca görünür alanı CSS değişkenlerine yaz: tam ekranda yazma alanı klavyenin üstünde kalsın
+const vv=window.visualViewport;
+function syncVV(){
+  const r=document.documentElement.style;
+  r.setProperty("--vvh",(vv?vv.height:window.innerHeight)+"px");
+  r.setProperty("--vvtop",(vv?vv.offsetTop:0)+"px");
+}
+if(vv){ vv.addEventListener("resize",syncVV); vv.addEventListener("scroll",syncVV); }
+window.addEventListener("resize",syncVV);
+window.addEventListener("orientationchange",syncVV);
+syncVV();
 document.addEventListener("click",e=>{
   const menu=$("menu");
   if(!menu.classList.contains("show")) return;
