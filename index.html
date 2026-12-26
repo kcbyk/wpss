@@ -239,17 +239,19 @@ function draw(){
   fit();
 }
 function fit(){
-  const s=$("stage"), d=$("device");
+  const s=$("stage"), d=$("device"), btn=$("whoToggle");
   const w=parseFloat(d.style.width), h=parseFloat(d.style.height);
-  const btn=$("whoToggle");
-  const bw=(btn?btn.offsetWidth:0)+32;              // buton + sağ boşluk + araya boşluk
   const pad=16;
-  const availW=Math.max(120,s.clientWidth-pad-bw);  // telefonun kullanabileceği genişlik
-  const k=Math.min(1.5,(s.clientWidth-pad)/w,(s.clientHeight-pad)/h,availW/w);
-  const pw=w*k;
-  const up=Math.min(90,Math.max(0,(s.clientHeight-pad-k*h)/2));
-  const rightLimit=s.clientWidth-bw;                // telefonun sağ kenarı bunu geçmesin
-  let cx=s.clientWidth/2;
+  const mobile=matchMedia("(max-width:760px)").matches;
+  const bw=mobile?0:(btn?btn.offsetWidth:0)+32;      // masaüstünde sağdaki buton için ayrılan yer
+  const bh=mobile?(btn?btn.offsetHeight:0)+28:0;     // mobilde alttaki butonlar için ayrılan yer
+  const availW=Math.max(120,s.clientWidth-pad-bw);   // telefonun kullanabileceği genişlik
+  const availH=Math.max(120,s.clientHeight-pad-bh);  // telefonun kullanabileceği yükseklik
+  const k=Math.min(1.5,availW/w,availH/h);
+  const pw=w*k, ph=h*k;
+  const up=mobile?bh/2:Math.min(90,Math.max(0,(s.clientHeight-pad-ph)/2));
+  const rightLimit=s.clientWidth-bw;                 // telefonun sağ kenarı bunu geçmesin
+  let cx=s.clientWidth/2;                            // mobilde: yatayda tam ortada
   if(cx+pw/2>rightLimit) cx=rightLimit-pw/2;
   if(cx-pw/2<pad) cx=pad+pw/2;
   const dx=Math.round(cx-s.clientWidth/2);
